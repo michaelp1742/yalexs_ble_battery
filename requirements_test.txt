@@ -1,4 +1,6 @@
 pytest-homeassistant-custom-component==0.13.375
-yalexs-ble @ git+https://github.com/michaelp1742/yalexs-ble@5b3dc0c5191129682fd1e01f07a5128ac36aaca0
+# The yalexs-ble requirement is this commit of the local clone's local-build
+# branch, so it resolves only on this machine.
+yalexs-ble @ git+file:///home/michael/projects/home-assistant/yalexs-ble@80489bb8dd6efd15c8c4d85567c5a639427831d2
 mypy==2.4.0
 pre-commit==4.2.0

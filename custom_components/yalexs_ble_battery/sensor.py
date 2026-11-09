@@ -8,6 +8,7 @@ from yalexs_ble import (
     CredentialDeleted,
     CredentialOperation,
     LockOperation,
+    LogRead,
     PushLock,
     parse_log_event_packet,
 )
@@ -84,11 +85,11 @@ class YaleXSBLEBatteryVoltageSensor(RestoreSensor):
             self._lock.register_log_record_callback(self._async_log_record)
         )
 
-    async def _async_log_record(self, raw: bytes, backlog: bool) -> None:
+    async def _async_log_record(self, read: LogRead) -> None:
         """Publish the battery voltage of each record in LOCK_VOLTAGE_RECORDS."""
-        # backlog is not used: GetLog takes the oldest unread record off the lock, so
-        # a backlog record was written after the record whose reading is shown.
-        record = parse_log_event_packet(raw)
+        # read.backlog is not used: GetLog takes the oldest unread record off the lock,
+        # so a backlog record was written after the record whose reading is shown.
+        record = parse_log_event_packet(read.reply)
         if isinstance(record, LOCK_VOLTAGE_RECORDS):
             self._attr_native_value = record.battery_level
             self._attr_extra_state_attributes = {ATTR_TIME_STAMP: record.time_stamp}

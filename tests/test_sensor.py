@@ -8,6 +8,7 @@ from pytest_homeassistant_custom_component.common import (
     mock_restore_cache_with_extra_data,
 )
 from pytest_homeassistant_custom_component.typing import WebSocketGenerator
+from yalexs_ble import ExchangeTimes, LogRead
 
 from custom_components.yalexs_ble_battery.const import (
     CONF_READ_ACTIVITY_LOG,
@@ -70,7 +71,7 @@ async def _async_set_option(
 async def _async_deliver(lock: MagicMock, raw: bytes, backlog: bool) -> None:
     """Hand a GetLog reply to the registered reader, as the library's drain does."""
     callback = lock.register_log_record_callback.call_args.args[0]
-    await callback(raw, backlog)
+    await callback(LogRead(raw, backlog, ExchangeTimes(0.0, 0.0)))
 
 
 @pytest.mark.parametrize("read_activity_log", [False])
