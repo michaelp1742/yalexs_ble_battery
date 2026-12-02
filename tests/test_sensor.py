@@ -1,6 +1,6 @@
 """Tests for the Yale Access Bluetooth Battery sensor."""
 
-from unittest.mock import MagicMock, Mock
+from unittest.mock import MagicMock, Mock, patch
 
 import pytest
 from pytest_homeassistant_custom_component.common import (
@@ -9,6 +9,7 @@ from pytest_homeassistant_custom_component.common import (
 )
 from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 from yalexs_ble import ExchangeTimes, LogRead
+from yalexs_ble_activity_log import Brand, parse_log_event_packet
 
 from custom_components.yalexs_ble_battery.const import (
     CONF_READ_ACTIVITY_LOG,
@@ -217,6 +218,37 @@ async def test_sensor_shows_the_last_lock_voltage_record(
     assert state.state == voltage
     assert state.attributes["unit_of_measurement"] == "V"
     assert state.attributes["time_stamp"] == time_stamp
+
+
+@pytest.mark.parametrize(
+    ("owner_brand", "brand"),
+    [
+        pytest.param({}, Brand.YALE, id="no_brand"),
+        pytest.param({"brand": None}, Brand.YALE, id="brand_none"),
+        pytest.param({"brand": "august"}, Brand.AUGUST, id="august"),
+    ],
+)
+async def test_records_are_decoded_in_the_brand_of_core_entry(
+    hass: HomeAssistant,
+    owner_entry: MockConfigEntry,
+    config_entry: MockConfigEntry,
+    owner_brand: dict[str, str | None],
+    brand: Brand,
+) -> None:
+    """Records are decoded in the brand core's entry gives, or Yale's without one."""
+    vars(owner_entry.runtime_data).update(owner_brand)
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+
+    with patch(
+        "custom_components.yalexs_ble_battery.sensor.parse_log_event_packet",
+        wraps=parse_log_event_packet,
+    ) as decode:
+        await _async_deliver(
+            owner_entry.runtime_data.lock, INSIDE_BUTTON_LOCKED, backlog=False
+        )
+
+    decode.assert_called_once_with(INSIDE_BUTTON_LOCKED, brand)
+    assert hass.states.get(ENTITY_ID).state == "5.145"
 
 
 async def test_sensor_restores_the_last_reading(

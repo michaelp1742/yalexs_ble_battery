@@ -1,6 +1,8 @@
 """The Yale Access Bluetooth Battery integration."""
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
+
+from yalexs_ble_activity_log import Brand
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_ADDRESS, Platform
@@ -16,7 +18,15 @@ if TYPE_CHECKING:
 
 PLATFORMS = [Platform.SENSOR]
 
-type YaleXSBLEBatteryConfigEntry = ConfigEntry[PushLock | None]
+
+class YaleXSBLEBatteryData(NamedTuple):
+    """The lock of core's entry, and the brand its activity log is decoded in."""
+
+    lock: PushLock
+    brand: Brand
+
+
+type YaleXSBLEBatteryConfigEntry = ConfigEntry[YaleXSBLEBatteryData | None]
 
 
 @callback
@@ -39,7 +49,11 @@ async def async_setup_entry(
         raise ConfigEntryNotReady(
             translation_domain=DOMAIN, translation_key="owner_not_loaded"
         )
-    entry.runtime_data = owner.runtime_data.lock
+    # The runtime data of core's entry may have no brand, and the records are then decoded in Yale's numbering.
+    brand = getattr(owner.runtime_data, "brand", None)
+    entry.runtime_data = YaleXSBLEBatteryData(
+        owner.runtime_data.lock, Brand.YALE if brand is None else Brand(brand)
+    )
 
     reload_scheduled = False
 

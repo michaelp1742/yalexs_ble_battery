@@ -2,14 +2,14 @@
 
 from typing import TYPE_CHECKING, override
 
-from yalexs_ble import (
+from yalexs_ble import LogRead, PushLock
+from yalexs_ble_activity_log import (
+    Brand,
     CodeOperation,
     CredentialAdded,
     CredentialDeleted,
     CredentialOperation,
     LockOperation,
-    LogRead,
-    PushLock,
     parse_log_event_packet,
 )
 
@@ -46,7 +46,13 @@ async def async_setup_entry(
     if TYPE_CHECKING:
         assert entry.runtime_data is not None
     async_add_entities(
-        [YaleXSBLEBatteryVoltageSensor(entry.data[CONF_ADDRESS], entry.runtime_data)]
+        [
+            YaleXSBLEBatteryVoltageSensor(
+                entry.data[CONF_ADDRESS],
+                entry.runtime_data.lock,
+                entry.runtime_data.brand,
+            )
+        ]
     )
 
 
@@ -63,9 +69,10 @@ class YaleXSBLEBatteryVoltageSensor(RestoreSensor):
     _attr_suggested_display_precision = 3
     _attr_entity_category = EntityCategory.DIAGNOSTIC
 
-    def __init__(self, address: str, lock: PushLock) -> None:
+    def __init__(self, address: str, lock: PushLock, brand: Brand) -> None:
         """Initialize the sensor."""
         self._lock = lock
+        self._brand = brand
         self._attr_unique_id = f"{address}_battery_voltage"
         self._attr_device_info = DeviceInfo(
             connections={(CONNECTION_BLUETOOTH, lock.address)}
@@ -89,7 +96,7 @@ class YaleXSBLEBatteryVoltageSensor(RestoreSensor):
         """Publish the battery voltage of each record in LOCK_VOLTAGE_RECORDS."""
         # read.backlog is not used: GetLog takes the oldest unread record off the lock,
         # so a backlog record was written after the record whose reading is shown.
-        record = parse_log_event_packet(read.reply)
+        record = parse_log_event_packet(read.reply, self._brand)
         if isinstance(record, LOCK_VOLTAGE_RECORDS):
             self._attr_native_value = record.battery_level
             self._attr_extra_state_attributes = {ATTR_TIME_STAMP: record.time_stamp}
