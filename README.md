@@ -50,7 +50,8 @@ integrations can register readers on the same `PushLock` beside it, and one drai
 
 ## Requirements
 
-- Home Assistant 2026.10.0 or later.
+- Home Assistant 2026.11.0 or later. A yalexs-ble with `LogRead` requires cryptography 50.0.2 or later, and Home
+  Assistant 2026.10 pins cryptography 50.0.1.
 - The Yale Access Bluetooth integration, set up for the lock.
 - `yalexs-ble-activity-log`, which decodes the lock's log records. `yalexs-ble-activity-log` is not on PyPI, so it is
   installed by hand first, in the Python environment that Home Assistant runs in, and Home Assistant then takes the
@@ -60,8 +61,6 @@ integrations can register readers on the same `PushLock` beside it, and one drai
 - At each start, Home Assistant installs the yalexs-ble version that Yale Access Bluetooth pins, in place of any
   other. Another version stays installed when Home Assistant runs with `--skip-pip-packages yalexs-ble`, or with
   `--skip-pip`, which skips the requirements of every integration.
-- A yalexs-ble with `LogRead` requires cryptography 50.0.2 or later. Home Assistant 2026.11 pins cryptography 50.0.2.
-  Home Assistant 2026.10 pins cryptography 50.0.1, so on 2026.10 no cryptography version meets both.
 
 ## Installation
 
