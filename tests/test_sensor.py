@@ -3,11 +3,11 @@
 from unittest.mock import MagicMock, Mock, patch
 
 import pytest
-from pytest_homeassistant_custom_component.common import (
+from pytest_homeassistant.common import (
     MockConfigEntry,
     mock_restore_cache_with_extra_data,
 )
-from pytest_homeassistant_custom_component.typing import WebSocketGenerator
+from pytest_homeassistant.typing import WebSocketGenerator
 from yalexs_ble import ExchangeTimes, LogRead
 from yalexs_ble_activity_log import Brand, parse_log_event_packet
 

@@ -1,6 +1,6 @@
 """Tests for the Yale Access Bluetooth Battery integration."""
 
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.yalexs_ble_battery.const import OWNER_DOMAIN
 from homeassistant.const import CONF_ADDRESS
